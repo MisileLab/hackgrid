@@ -4,13 +4,7 @@ from collections import deque
 from typing import Literal
 from datetime import datetime
 from pydantic import BaseModel, Field
-
-try:
-    import numpy as np
-
-    HAS_NUMPY = True
-except ImportError:
-    HAS_NUMPY = False
+import numpy as np
 
 
 class PredictionResult(BaseModel):
@@ -28,6 +22,21 @@ class PredictionResult(BaseModel):
     )
 
 
+class EmergencyAction(BaseModel):
+    device_name: str = Field(..., description="Device to relocate")
+    current_outlet_id: str = Field(..., description="Current outlet ID")
+    target_outlet_id: str = Field(..., description="Target outlet ID")
+    reason: str = Field(..., description="Reason for action")
+    inconvenience_score: int = Field(..., ge=0, le=100)
+
+
+class EmergencyAnalysis(BaseModel):
+    actions: list[EmergencyAction] = Field(default_factory=list)
+    summary: str = Field(..., description="Human-readable emergency summary")
+    severity: Literal["low", "medium", "high", "critical"]
+    estimated_resolution_minutes: int = Field(..., ge=0)
+
+
 def _parse_timestamp_to_epoch(timestamp_val) -> float | None:
     """
     Parse timestamp to epoch seconds.
@@ -40,7 +49,7 @@ def _parse_timestamp_to_epoch(timestamp_val) -> float | None:
         try:
             dt = datetime.fromisoformat(timestamp_val.replace("Z", "+00:00"))
             return dt.timestamp()
-        except (ValueError, AttributeError):
+        except ValueError, AttributeError:
             return None
 
     return None
@@ -75,11 +84,6 @@ def predict_breach(
           Formula: (max_watts - predicted_watts) / slope (in minutes)
     """
     if len(history) < 5:
-        return PredictionResult(
-            predicted_watts=0.0, breach_minutes=None, trend="stable"
-        )
-
-    if not HAS_NUMPY:
         return PredictionResult(
             predicted_watts=0.0, breach_minutes=None, trend="stable"
         )
@@ -152,3 +156,60 @@ def predict_breach(
         return PredictionResult(
             predicted_watts=0.0, breach_minutes=None, trend="stable"
         )
+
+
+async def analyze_emergency_action(
+    outlet_id: str,
+    current_watts: float,
+    max_watts: float,
+    participant_context: str | None = None,
+) -> EmergencyAnalysis:
+    utilization = (current_watts / max_watts * 100.0) if max_watts > 0 else 0.0
+
+    if utilization >= 95:
+        severity = "critical"
+        minutes = 3
+    elif utilization >= 85:
+        severity = "high"
+        minutes = 8
+    elif utilization >= 70:
+        severity = "medium"
+        minutes = 15
+    else:
+        severity = "low"
+        minutes = 30
+
+    actions: list[EmergencyAction] = []
+    if utilization >= 70:
+        actions.append(
+            EmergencyAction(
+                device_name="high-draw-device-1",
+                current_outlet_id=outlet_id,
+                target_outlet_id="alternate-outlet-a",
+                reason="Reduce overload risk by moving one high-draw device.",
+                inconvenience_score=35,
+            )
+        )
+    if utilization >= 85:
+        actions.append(
+            EmergencyAction(
+                device_name="high-draw-device-2",
+                current_outlet_id=outlet_id,
+                target_outlet_id="alternate-outlet-b",
+                reason="Second move to quickly drop utilization under safe threshold.",
+                inconvenience_score=55,
+            )
+        )
+
+    context_note = f" Context: {participant_context}" if participant_context else ""
+    summary = (
+        f"Outlet {outlet_id} is at {utilization:.1f}% utilization and needs "
+        f"{len(actions)} mitigation action(s)." + context_note
+    )
+
+    return EmergencyAnalysis(
+        actions=actions,
+        summary=summary,
+        severity=severity,
+        estimated_resolution_minutes=minutes,
+    )
