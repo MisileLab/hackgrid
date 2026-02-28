@@ -1,0 +1,32 @@
+# Git
+.git
+.gitignore
+
+# Python virtual env & cache
+.venv
+__pycache__
+*.pyc
+
+# Environment & secrets
+.env
+.env.*
+.env.example
+service-account-key.json
+
+# Project meta
+.sisyphus/
+.ruff_cache/
+.python-version
+/main.py
+README.md
+
+# Frontend build artifacts (rebuild in Docker)
+frontend/node_modules/
+frontend/.pnp.cjs
+frontend/.pnp.loader.mjs
+frontend/.yarn/
+frontend/dist/
+
+# Explicitly include (override any inherited rules)
+!pyproject.toml
+!uv.lock
