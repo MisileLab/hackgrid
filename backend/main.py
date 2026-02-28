@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 import os
 from backend.services.firestore import get_firestore_client
-from backend.routers import devices, outlets, power, participants
+from backend.routers import devices, outlets, power, participants, emergency
 
 # Load environment variables
 load_dotenv(Path(__file__).parent.parent / ".env")
@@ -23,7 +23,7 @@ app.include_router(devices.router, prefix="/api")
 app.include_router(outlets.router, prefix="/api")
 app.include_router(power.router, prefix="/api")
 app.include_router(participants.router, prefix="/api")
-
+app.include_router(emergency.router, prefix="/api")
 
 
 @app.get("/api/health")
