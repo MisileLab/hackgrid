@@ -27,7 +27,6 @@ app.include_router(chat.router, prefix="/api")
 app.include_router(emergency.router, prefix="/api")
 
 
-
 @app.get("/api/health")
 async def health_check():
     """Health check endpoint"""
