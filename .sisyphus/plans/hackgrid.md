@@ -597,7 +597,7 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
 
 ---
 
-- [ ] 2.2 콘센트 및 회로 API 구현
+- [x] 2.2 콘센트 및 회로 API 구현
 
   **What to do**:
   1. `routers/outlets.py` 생성
