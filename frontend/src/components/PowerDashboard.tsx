@@ -55,6 +55,22 @@ interface Recommendation {
   explanation: string
 }
 
+interface EmergencyOutletState {
+  outlet_id: string
+  current_watts: number
+  max_watts: number
+  utilization: number
+  predicted_breach_minutes: number | null
+  trend: 'increasing' | 'stable' | 'decreasing' | string
+  last_update: string
+  has_alert: boolean
+}
+
+interface EmergencyStatus {
+  has_alerts: boolean
+  outlets: EmergencyOutletState[]
+}
+
 // --- Component ---
 
 export default function PowerDashboard() {
@@ -74,14 +90,16 @@ export default function PowerDashboard() {
   // Gemini recommendations
   const [recommendations, setRecommendations] = useState<Record<string, Recommendation>>({})
   const [loadingRec, setLoadingRec] = useState<Record<string, boolean>>({})
+  const [emergencyStatus, setEmergencyStatus] = useState<EmergencyStatus>({ has_alerts: false, outlets: [] })
 
   const fetchData = useCallback(async () => {
     try {
       setError(null)
 
-      const [outletsRes, alertsRes] = await Promise.all([
+      const [outletsRes, alertsRes, emergencyRes] = await Promise.all([
         fetch('/api/outlets/'),
         fetch('/api/power/alerts'),
+        fetch('/api/emergency/status').catch(() => null),
       ])
 
       if (!outletsRes.ok) throw new Error('콘센트 목록을 불러올 수 없습니다.')
@@ -108,6 +126,19 @@ export default function PowerDashboard() {
         }),
       )
       setStatuses(statusMap)
+
+      if (emergencyRes?.ok) {
+        const emergencyData: EmergencyStatus = await emergencyRes.json()
+        const sortedOutlets = [...(emergencyData.outlets ?? [])].sort((a, b) => {
+          if (a.has_alert !== b.has_alert) return a.has_alert ? -1 : 1
+          const aPred = a.predicted_breach_minutes ?? Number.MAX_SAFE_INTEGER
+          const bPred = b.predicted_breach_minutes ?? Number.MAX_SAFE_INTEGER
+          return aPred - bPred
+        })
+        setEmergencyStatus({ has_alerts: emergencyData.has_alerts, outlets: sortedOutlets })
+      } else {
+        setEmergencyStatus({ has_alerts: false, outlets: [] })
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'API 요청에 실패했습니다.')
     } finally {
@@ -117,6 +148,8 @@ export default function PowerDashboard() {
 
   useEffect(() => {
     fetchData()
+    const interval = setInterval(fetchData, 4000)
+    return () => clearInterval(interval)
   }, [fetchData])
 
   // --- Handlers ---
@@ -216,6 +249,43 @@ export default function PowerDashboard() {
 
   return (
     <div className="space-y-6">
+      <Card className={`border ${emergencyStatus.has_alerts ? 'border-red-400 bg-red-50/40 dark:bg-red-950/20' : 'border-blue-200/60 bg-blue-50/30 dark:bg-slate-900/40'}`}>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center justify-between gap-3 text-base">
+            <span>시뮬레이터 + 예측 상태</span>
+            <Badge variant={emergencyStatus.outlets.length > 0 ? 'default' : 'secondary'}>
+              {emergencyStatus.outlets.length > 0 ? '연결됨' : '대기 중'}
+            </Badge>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {emergencyStatus.outlets.length === 0 ? (
+            <p className="text-sm text-muted-foreground">시뮬레이터 데이터 수신 대기 중입니다. 연결되면 예측이 즉시 표시됩니다.</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              {emergencyStatus.outlets.map((outlet) => (
+                <div key={outlet.outlet_id} className={`rounded-lg border p-3 ${outlet.has_alert ? 'border-red-400 bg-red-50/60 dark:bg-red-950/20' : 'border-slate-200 dark:border-slate-700'}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-semibold truncate">{outlet.outlet_id}</p>
+                    <Badge variant={outlet.has_alert ? 'destructive' : 'secondary'}>
+                      {outlet.trend}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">{outlet.current_watts}W / {outlet.max_watts}W</p>
+                  <Progress value={Math.min(outlet.utilization, 100)} className="h-1.5 mt-2" />
+                  <div className="mt-2 text-xs flex items-center justify-between">
+                    <span>예측 임계</span>
+                    <span className="font-semibold">
+                      {outlet.predicted_breach_minutes === null ? '안정' : `${outlet.predicted_breach_minutes}분`}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Error Alert */}
       {error && (
         <Alert variant="destructive" className="border-red-500 bg-red-50 text-red-900 dark:bg-red-950/50 dark:text-red-200 shadow-sm">
@@ -322,8 +392,8 @@ export default function PowerDashboard() {
                     <div className="mt-3 space-y-2 bg-muted/50 rounded-md p-3">
                       <p className="text-sm font-medium">💡 추천사항</p>
                       <ul className="text-sm space-y-1 list-disc list-inside">
-                        {rec.recommendations.map((r, i) => (
-                          <li key={i}>{r}</li>
+                        {rec.recommendations.map((r) => (
+                          <li key={`${outlet.id}-${r}`}>{r}</li>
                         ))}
                       </ul>
                       {rec.explanation && (
@@ -346,8 +416,9 @@ export default function PowerDashboard() {
         <CardContent>
           <form onSubmit={handleAddDevice} className="flex flex-wrap gap-3 items-end">
             <div className="space-y-1">
-              <label className="text-xs text-muted-foreground">기기명</label>
+              <label htmlFor="device-name" className="text-xs text-muted-foreground">기기명</label>
               <Input
+                id="device-name"
                 placeholder="MacBook Pro"
                 value={deviceName}
                 onChange={(e) => setDeviceName(e.target.value)}
@@ -355,9 +426,9 @@ export default function PowerDashboard() {
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs text-muted-foreground">유형</label>
+              <label htmlFor="device-type" className="text-xs text-muted-foreground">유형</label>
               <Select value={deviceType} onValueChange={setDeviceType}>
-                <SelectTrigger className="w-32">
+                <SelectTrigger id="device-type" className="w-32">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -370,8 +441,9 @@ export default function PowerDashboard() {
               </Select>
             </div>
             <div className="space-y-1">
-              <label className="text-xs text-muted-foreground">전력 (W)</label>
+              <label htmlFor="device-watts" className="text-xs text-muted-foreground">전력 (W)</label>
               <Input
+                id="device-watts"
                 type="number"
                 placeholder="60"
                 value={deviceWatts}
@@ -380,9 +452,9 @@ export default function PowerDashboard() {
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs text-muted-foreground">콘센트</label>
+              <label htmlFor="device-outlet" className="text-xs text-muted-foreground">콘센트</label>
               <Select value={deviceOutletId} onValueChange={setDeviceOutletId}>
-                <SelectTrigger className="w-48">
+                <SelectTrigger id="device-outlet" className="w-48">
                   <SelectValue placeholder="콘센트 선택" />
                 </SelectTrigger>
                 <SelectContent>

@@ -3,11 +3,13 @@ from datetime import datetime
 from typing import Optional
 from uuid import uuid4
 import json
+import math
 
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
 from backend.services.emergency import analyze_emergency_action, predict_breach
+from backend.services.firestore import get_collection
 
 
 class SensorPayload(BaseModel):
@@ -114,6 +116,70 @@ def _get_outlet_status(outlet_id: str) -> Optional[dict]:
     }
 
 
+def _is_recent_sensor_data(buffer: deque, window_seconds: int = 20) -> bool:
+    if not buffer:
+        return False
+    latest = buffer[-1]
+    if latest.get("source") != "sensor":
+        return False
+
+    timestamp = latest.get("timestamp")
+    if not isinstance(timestamp, str):
+        return False
+
+    try:
+        latest_dt = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+
+    now = datetime.now(latest_dt.tzinfo) if latest_dt.tzinfo else datetime.now()
+    return (now - latest_dt).total_seconds() <= window_seconds
+
+
+def _apply_simulator_drift(outlet_id: str, base_watts: float) -> float:
+    if base_watts <= 0:
+        return 0.0
+
+    phase = (sum(ord(c) for c in outlet_id) % 360) * (math.pi / 180)
+    wave = math.sin((datetime.now().timestamp() / 6.0) + phase)
+    amplitude = max(base_watts * 0.07, 6.0)
+    drifted = base_watts + (amplitude * wave)
+    return round(max(drifted, 0.0), 1)
+
+
+def _sync_buffers_from_outlets() -> None:
+    outlets = get_collection("outlets").stream()
+    now_ts = datetime.now().isoformat()
+
+    for outlet_doc in outlets:
+        outlet_id = outlet_doc.id
+        outlet_data = outlet_doc.to_dict() or {}
+        max_watts = float(outlet_data.get("max_watts", 0) or 0)
+        if max_watts <= 0:
+            continue
+
+        devices_query = get_collection("devices").where("outlet_id", "==", outlet_id)
+        current_watts = 0.0
+        for device_doc in devices_query.stream():
+            device_data = device_doc.to_dict() or {}
+            current_watts += float(device_data.get("watts", 0) or 0)
+
+        buffer = _get_or_create_buffer(outlet_id)
+        if _is_recent_sensor_data(buffer):
+            continue
+
+        simulated_watts = _apply_simulator_drift(outlet_id, current_watts)
+
+        buffer.append(
+            {
+                "timestamp": now_ts,
+                "current_watts": simulated_watts,
+                "max_watts": max_watts,
+                "source": "simulator",
+            }
+        )
+
+
 async def trigger_dashboard_broadcast(
     outlet_id: str, current_watts: float, max_watts: float
 ):
@@ -132,6 +198,7 @@ async def trigger_dashboard_broadcast(
 
 @router.websocket("/ws/dashboard")
 async def dashboard_websocket(websocket: WebSocket):
+    _sync_buffers_from_outlets()
     await connection_manager.connect(websocket)
     try:
         outlets = {}
@@ -170,6 +237,7 @@ async def sensor_websocket(websocket: WebSocket):
                         "timestamp": payload.timestamp,
                         "current_watts": payload.current_watts,
                         "max_watts": payload.max_watts,
+                        "source": "sensor",
                     }
                 )
 
@@ -200,6 +268,7 @@ async def sensor_websocket(websocket: WebSocket):
 
 @router.get("/status")
 async def get_emergency_status():
+    _sync_buffers_from_outlets()
     outlets = []
     has_alerts = False
     for outlet_id in sensor_buffer.keys():
@@ -216,6 +285,7 @@ async def get_emergency_status():
 
 @router.get("/outlets/{outlet_id}", response_model=OutletState)
 async def get_outlet_status(outlet_id: str):
+    _sync_buffers_from_outlets()
     status_obj = _get_outlet_status(outlet_id)
     if not status_obj:
         raise HTTPException(status_code=404, detail=f"Outlet {outlet_id} not found")
@@ -224,6 +294,7 @@ async def get_outlet_status(outlet_id: str):
 
 @router.post("/analyze")
 async def post_analyze_emergency(request: AnalyzeRequestPayload):
+    _sync_buffers_from_outlets()
     outlet_status = _get_outlet_status(request.outlet_id)
     if not outlet_status:
         raise HTTPException(

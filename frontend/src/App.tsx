@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import PowerDashboard from '@/components/PowerDashboard'
 import NetworkingPanel from '@/components/NetworkingPanel'
@@ -12,6 +13,7 @@ function App() {
   const [alertsCount, setAlertsCount] = useState<number>(0)
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date())
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false)
+  const [activeTab, setActiveTab] = useState<'power' | 'networking'>('power')
 
   const fetchSummary = useCallback(async () => {
     setIsRefreshing(true)
@@ -176,9 +178,40 @@ function App() {
           </div>
         </section>
 
+        <section>
+          <Card className="border border-blue-100/50 dark:border-blue-900/30 bg-white dark:bg-slate-900/50 shadow-sm">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base font-bold">빠른 작업</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-wrap gap-2">
+              <Button
+                variant={activeTab === 'power' ? 'default' : 'outline'}
+                onClick={() => setActiveTab('power')}
+              >
+                ⚡ 전력 탭으로 이동
+              </Button>
+              <Button
+                variant={activeTab === 'networking' ? 'default' : 'outline'}
+                onClick={() => setActiveTab('networking')}
+              >
+                🤝 네트워킹 탭으로 이동
+              </Button>
+              <Button variant="outline" onClick={fetchSummary} disabled={isRefreshing}>
+                {isRefreshing ? '동기화 중...' : '지금 새로고침'}
+              </Button>
+            </CardContent>
+          </Card>
+        </section>
+
         {/* Workspace Tabs */}
         <section>
-          <Tabs defaultValue="power" className="w-full">
+          <Tabs
+            value={activeTab}
+            onValueChange={(value: string) =>
+              setActiveTab(value === 'networking' ? 'networking' : 'power')
+            }
+            className="w-full"
+          >
             <TabsList className="inline-flex h-12 items-center justify-center rounded-xl bg-blue-50/50 dark:bg-slate-900/50 p-1 text-muted-foreground mb-6 max-w-md w-full border border-blue-100 dark:border-blue-900/30">
               <TabsTrigger 
                 value="power" 
