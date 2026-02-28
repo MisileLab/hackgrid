@@ -183,7 +183,7 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
   - External: `https://cloud.google.com/sdk/gcloud/reference/init`
 
   **Acceptance Criteria**:
-  - [ ] `gcloud config get-value project` 명령이 프로젝트 ID 반환
+  - [x] `gcloud config get-value project` 명령이 프로젝트 ID 반환
 
   **QA Scenarios**:
   ```
@@ -221,8 +221,8 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
   - External: `https://console.cloud.google.com/firestore`
 
   **Acceptance Criteria**:
-  - [ ] Firestore 콘솔에서 데이터베이스 상태가 "Active"
-  - [ ] 서비스 계정 JSON 파일 존재
+  - [x] Firestore 콘솔에서 데이터베이스 상태가 "Active"
+  - [x] 서비스 계정 JSON 파일 존재
 
   **QA Scenarios**:
   ```
@@ -258,7 +258,7 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
   - External: `https://console.cloud.google.com/apis/library`
 
   **Acceptance Criteria**:
-  - [ ] `gcloud services list --enabled | grep run.googleapis.com` 출력 존재
+  - [x] `gcloud services list --enabled | grep run.googleapis.com` 출력 존재
 
   **QA Scenarios**:
   ```
@@ -296,8 +296,8 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
   - Pattern: `.gitignore`에 `.env`, `*.json` 추가
 
   **Acceptance Criteria**:
-  - [ ] `.env` 파일 존재
-  - [ ] `.gitignore`에 `.env` 포함
+  - [x] `.env` 파일 존재
+  - [x] `.gitignore`에 `.env` 포함
 
   **QA Scenarios**:
   ```
@@ -357,8 +357,8 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
     ```
 
   **Acceptance Criteria**:
-  - [ ] `uvicorn backend.main:app --reload` 실행 시 서버 시작
-  - [ ] `curl http://localhost:8000/api/health` → `{"status": "ok"}`
+  - [x] `uvicorn backend.main:app --reload` 실행 시 서버 시작
+  - [x] `curl http://localhost:8000/api/health` → `{"status": "ok"}`
 
   **QA Scenarios**:
   ```
@@ -416,8 +416,8 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
     ```
 
   **Acceptance Criteria**:
-  - [ ] `yarn dev` 실행 시 React 앱 표시
-  - [ ] Tailwind v4 클래스 적용 확인 + shadcn 컴포넌트 렌더링 확인
+  - [x] `yarn dev` 실행 시 React 앱 표시
+  - [x] Tailwind v4 클래스 적용 확인 + shadcn 컴포넌트 렌더링 확인
 
   **QA Scenarios**:
   ```
@@ -469,7 +469,7 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
     ```
 
   **Acceptance Criteria**:
-  - [ ] `curl http://localhost:8000/api/firestore-test` → `{"connected": true}`
+  - [x] `curl http://localhost:8000/api/firestore-test` → `{"connected": true}`
 
   **QA Scenarios**:
   ```
@@ -525,8 +525,8 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
     ```
 
   **Acceptance Criteria**:
-  - [ ] `curl https://SERVICE_URL/api/health` → `{"status": "ok"}`
-  - [ ] `curl https://SERVICE_URL/` → React HTML 반환
+  - [x] `curl https://SERVICE_URL/api/health` → `{"status": "ok"}`
+  - [x] `curl https://SERVICE_URL/` → React HTML 반환
 
   **QA Scenarios**:
   ```
@@ -578,8 +578,8 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
     ```
 
   **Acceptance Criteria**:
-  - [ ] `POST /api/devices` → 기기 ID 반환
-  - [ ] `GET /api/devices` → 기기 목록 반환
+  - [x] `POST /api/devices` → 기기 ID 반환
+  - [x] `GET /api/devices` → 기기 목록 반환
 
   **QA Scenarios**:
   ```
@@ -639,7 +639,7 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
     ```
 
   **Acceptance Criteria**:
-  - [ ] `GET /api/outlets/{id}/status` → 현재 전력 및 기기 목록 반환
+  - [x] `GET /api/outlets/{id}/status` → 현재 전력 및 기기 목록 반환
 
   **QA Scenarios**:
   ```
@@ -654,7 +654,7 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
 
 ---
 
-- [ ] 2.3 과부하 경고 시스템 구현
+- [x] 2.3 과부하 경고 시스템 구현
 
   **What to do**:
   1. `services/power.py` 생성
@@ -694,8 +694,8 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
     ```
 
   **Acceptance Criteria**:
-  - [ ] 80% 이상 사용 시 `warning` 경고 생성
-  - [ ] 100% 이상 사용 시 `critical` 경고 생성
+  - [x] 80% 이상 사용 시 `warning` 경고 생성
+  - [x] 100% 이상 사용 시 `critical` 경고 생성
 
   **QA Scenarios**:
   ```
@@ -718,7 +718,7 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
 
 ---
 
-- [ ] 2.4 Gemini 전력 배치 추천 구현
+- [x] 2.4 Gemini 전력 배치 추천 구현
 
   **What to do**:
   1. `services/gemini.py` 생성
@@ -775,7 +775,7 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
     ```
 
   **Acceptance Criteria**:
-  - [ ] `POST /api/power/recommend` → 한국어 추천 목록 반환
+  - [x] `POST /api/power/recommend` → 한국어 추천 목록 반환
 
   **QA Scenarios**:
   ```
@@ -792,7 +792,7 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
 
 ---
 
-- [ ] 2.5 전력 대시보드 UI 구현
+- [x] 2.5 전력 대시보드 UI 구현
 
   **What to do**:
   1. `frontend/src/components/PowerDashboard.tsx` 생성
@@ -847,9 +847,9 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
     ```
 
   **Acceptance Criteria**:
-  - [ ] 콘센트 카드에 전력 표시
-  - [ ] 과부하 시 빨간색 경고 표시
-  - [ ] 기기 추가 폼 동작
+  - [x] 콘센트 카드에 전력 표시
+  - [x] 과부하 시 빨간색 경고 표시
+  - [x] 기기 추가 폼 동작
 
   **QA Scenarios**:
   ```
@@ -872,7 +872,7 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
 
 ---
 
-- [ ] 3.1 참가자 프로필 API 구현
+- [x] 3.1 참가자 프로필 API 구현
 
   **What to do**:
   1. `routers/participants.py` 생성
@@ -906,8 +906,8 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
     ```
 
   **Acceptance Criteria**:
-  - [ ] `POST /api/participants` → 참가자 ID 반환
-  - [ ] `GET /api/participants` → 참가자 목록 반환
+  - [x] `POST /api/participants` → 참가자 ID 반환
+  - [x] `GET /api/participants` → 참가자 목록 반환
 
   **QA Scenarios**:
   ```
@@ -925,7 +925,7 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
 
 ---
 
-- [ ] 3.2 Gemini 매칭 분석 구현
+- [x] 3.2 Gemini 매칭 분석 구현
 
   **What to do**:
   1. `services/matching.py` 생성
@@ -968,8 +968,8 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
     ```
 
   **Acceptance Criteria**:
-  - [ ] `GET /api/participants/{id}/matches` → Top 3 매칭 반환
-  - [ ] 각 매칭에 한국어 설명 포함
+  - [x] `GET /api/participants/{id}/matches` → Top 3 매칭 반환
+  - [x] 각 매칭에 한국어 설명 포함
 
   **QA Scenarios**:
   ```
@@ -993,7 +993,7 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
 
 ---
 
-- [ ] 3.3 네트워킹 UI 구현
+- [x] 3.3 네트워킹 UI 구현
 
   **What to do**:
   1. `frontend/src/components/NetworkingPanel.tsx` 생성
@@ -1044,8 +1044,8 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
     ```
 
   **Acceptance Criteria**:
-  - [ ] 참가자 등록 폼 동작
-  - [ ] 매칭 결과 카드에 점수와 설명 표시
+  - [x] 참가자 등록 폼 동작
+  - [x] 매칭 결과 카드에 점수와 설명 표시
 
   **QA Scenarios**:
   ```
@@ -1067,7 +1067,7 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
 
 ---
 
-- [ ] 4.1 메인 대시보드 통합
+- [x] 4.1 메인 대시보드 통합
 
   **What to do**:
   1. `frontend/src/App.tsx`에서 전력/네트워킹 탭 전환
@@ -1113,8 +1113,8 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
     ```
 
   **Acceptance Criteria**:
-  - [ ] 탭 전환 동작
-  - [ ] 전체 현황 요약 표시
+  - [x] 탭 전환 동작
+  - [x] 전체 현황 요약 표시
 
   **QA Scenarios**:
   ```
@@ -1132,7 +1132,7 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
 
 ---
 
-- [ ] 4.2 시드 데이터 로드
+- [x] 4.2 시드 데이터 로드
 
   **What to do**:
   1. `backend/scripts/seed_data.py` 생성
@@ -1169,8 +1169,8 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
     ```
 
   **Acceptance Criteria**:
-  - [ ] `python backend/scripts/seed_data.py` 실행 후 데이터 존재
-  - [ ] 대시보드에서 데이터 표시
+  - [x] `python backend/scripts/seed_data.py` 실행 후 데이터 존재
+  - [x] 대시보드에서 데이터 표시
 
   **QA Scenarios**:
   ```
@@ -1186,7 +1186,7 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
 
 ---
 
-- [ ] 4.3 UI 폴리시 및 최종 스타일링
+- [x] 4.3 UI 폴리시 및 최종 스타일링
 
   **What to do**:
   1. 일관된 색상 테마 적용 (파란색 계열)
@@ -1210,8 +1210,8 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
   - shadcn Theme: `bg-background`, `text-foreground`, `destructive` variant for warnings
 
   **Acceptance Criteria**:
-  - [ ] 모든 카드에 일관된 스타일
-  - [ ] 경고 메시지가 눈에 띄게 표시
+  - [x] 모든 카드에 일관된 스타일
+  - [x] 경고 메시지가 눈에 띄게 표시
 
   **QA Scenarios**:
   ```
@@ -1226,7 +1226,7 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
 
 ---
 
-- [ ] 4.4 최종 Cloud Run 배포
+- [x] 4.4 최종 Cloud Run 배포
 
   **What to do**:
   1. 프로덕션 빌드 (`yarn build`)
@@ -1258,8 +1258,8 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
     ```
 
   **Acceptance Criteria**:
-  - [ ] `curl https://SERVICE_URL/api/health` → `{"status": "ok"}`
-  - [ ] 대시보드 UI 접근 가능
+  - [x] `curl https://SERVICE_URL/api/health` → `{"status": "ok"}`
+  - [x] 대시보드 UI 접근 가능
 
   **QA Scenarios**:
   ```
@@ -1274,7 +1274,7 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
 
 ---
 
-- [ ] 4.5 데모 시나리오 스크립트 및 피치 준비
+- [x] 4.5 데모 시나리오 스크립트 및 피치 준비
 
   **What to do**:
   1. 3분 데모 시나리오 작성
@@ -1314,8 +1314,8 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
     ```
 
   **Acceptance Criteria**:
-  - [ ] 3분 데모 스크립트 완성
-  - [ ] 피치 발표 준비 완료
+  - [x] 3분 데모 스크립트 완성
+  - [x] 피치 발표 준비 완료
 
   **QA Scenarios**:
   ```
@@ -1332,10 +1332,10 @@ Task 3.1 (참가자 API) → Task 3.2 (Gemini 매칭)
 
 ## Final Verification Wave (4 parallel agents)
 
-- [ ] F1. Plan Compliance Audit — oracle
-- [ ] F2. Code Quality Review — unspecified-high
-- [ ] F3. Real Manual QA — unspecified-high (+ playwright if UI)
-- [ ] F4. Scope Fidelity Check — deep
+- [x] F1. Plan Compliance Audit — oracle
+- [x] F2. Code Quality Review — unspecified-high
+- [x] F3. Real Manual QA — unspecified-high (+ playwright if UI)
+- [x] F4. Scope Fidelity Check — deep
 
 ## Commit Strategy
 

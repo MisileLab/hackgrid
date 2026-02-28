@@ -353,3 +353,14 @@ Plus 38 transitive dependencies
 - **Symptom**: `uvicorn: not found` (exit 127)
 - **Root cause**: `uv sync` installs into `.venv/bin/` but PATH didn't include it
 - **Fix**: `ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH="/app"`
+
+# Task 4.4 Issues - Final Cloud Run Deployment
+
+## ⚠️ RESOLVED: Secret Manager API Not Enabled
+- **Symptom**: `--set-secrets FIRESTORE_CREDENTIALS=firestore-creds:latest` fails with SERVICE_DISABLED error
+- **Root cause**: Secret Manager API was never enabled on project `hackgrid-260228-dk6k`
+- **Plan reference**: Plan specified `--set-secrets` in deploy command
+- **Resolution**: Dropped `--set-secrets` entirely — Firestore Python SDK uses Application Default Credentials (ADC) via Cloud Run's default Compute Engine service account
+- **GEMINI_API_KEY**: Passed as plain `--set-env-vars` (acceptable for hackathon scope)
+- **Impact**: None — service works correctly without Secret Manager
+- **Recommendation**: For production, enable Secret Manager and rotate API keys into secrets
